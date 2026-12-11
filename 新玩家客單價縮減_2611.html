@@ -1,0 +1,1121 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>新玩家客單價縮減分析</title>
+  <style>
+    * {
+      box-sizing: border-box
+    }
+
+    body {
+      margin: 0;
+      background: #f3f5f2;
+      color: #1b302c;
+      font: 16px/1.7 "Microsoft JhengHei", system-ui, sans-serif
+    }
+
+    main {
+      max-width: 1050px;
+      margin: auto;
+      padding: 42px 46px;
+      background: #fff
+    }
+
+    header {
+      border-top: 5px solid #237263;
+      padding: 20px 0
+    }
+
+    h1 {
+      font-size: clamp(26px, 4vw, 40px);
+      margin: .25em 0
+    }
+
+    h2 {
+      font-size: 23px;
+      margin: 1.8em 0 .6em;
+      border-bottom: 1px solid #cad9d5;
+      padding-bottom: .3em
+    }
+
+    p,
+    ul,
+    ol {
+      margin: .6em 0
+    }
+
+    li {
+      margin: .45em 0
+    }
+
+    .meta,
+    footer {
+      color: #49615c;
+      font-size: 14px
+    }
+
+    .lead {
+      padding: 14px 18px;
+      background: #eaf4ef;
+      border-left: 4px solid #237263
+    }
+
+    nav {
+      display: flex;
+      gap: 1em;
+      flex-wrap: wrap
+    }
+
+    a {
+      color: #166050
+    }
+
+    .scroll {
+      overflow: auto;
+      margin: 16px 0
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      font-variant-numeric: tabular-nums
+    }
+
+    caption {
+      text-align: left;
+      font-weight: bold;
+      padding-bottom: 8px
+    }
+
+    th,
+    td {
+      padding: 7px 10px;
+      text-align: right;
+      white-space: nowrap;
+      border-bottom: 1px solid #dde7e1
+    }
+
+    thead th {
+      background: #eaf2ee;
+      color: #284e44
+    }
+
+    tbody tr:nth-child(even) {
+      background: #f8faf8
+    }
+
+    .source,
+    th:first-child {
+      text-align: left
+    }
+
+    .source {
+      vertical-align: top
+    }
+
+    tbody+tbody {
+      border-top: 2px solid #b7ccc3
+    }
+
+    footer {
+      border-top: 1px solid #ccd8d1;
+      margin-top: 28px;
+      padding-top: 12px
+    }
+
+    code {
+      overflow-wrap: anywhere
+    }
+
+    @media(max-width:650px) {
+      main {
+        padding: 18px 14px
+      }
+    }
+
+    @media print {
+
+      body,
+      main {
+        background: white
+      }
+
+      main {
+        max-width: none;
+        padding: 0
+      }
+
+      nav {
+        display: none
+      }
+
+      .scroll {
+        overflow: visible
+      }
+
+      table {
+        font-size: 10pt
+      }
+
+      thead {
+        display: table-header-group
+      }
+
+      tr,
+      h2,
+      caption {
+        break-inside: avoid
+      }
+
+      h2,
+      caption {
+        break-after: avoid
+      }
+    }
+
+    :root {
+      --rule: #cad9d5;
+      --muted: #49615c
+    }
+
+    figure,
+    h3,
+    h4 {
+      margin: 0
+    }
+
+    h3 {
+      font-size: 19px
+    }
+
+    h4 {
+      font-size: 16px
+    }
+
+    .section-head,
+    figcaption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap
+    }
+
+    .legend {
+      font-size: 13px
+    }
+
+    .pairs {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 12px 0 16px
+    }
+
+    .pair {
+      min-width: 0;
+      border: 1px solid var(--rule);
+      border-radius: 9px;
+      background: white;
+      overflow: hidden
+    }
+
+    .pair>h3 {
+      font-size: 15px;
+      background: #e8f1ec;
+      color: #21594b;
+      padding: 9px 16px
+    }
+
+    .pair:last-child>h3 {
+      background: #f4eae0;
+      color: #7f432f
+    }
+
+    .chart {
+      padding: 8px 4px 4px;
+      --series: #166c59;
+      --shade: #eff6f1
+    }
+
+    figcaption {
+      padding: 0 7px
+    }
+
+    .chart+.chart {
+      border-top: 1px solid var(--rule)
+    }
+
+    .money {
+      --series: #a04731;
+      --shade: #faf1e9
+    }
+
+    .unit {
+      font-size: 12px
+    }
+
+    svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      font-family: "Microsoft JhengHei", system-ui, sans-serif;
+      font-variant-numeric: tabular-nums
+    }
+
+    .focus {
+      fill: var(--shade)
+    }
+
+    .gridline {
+      stroke: #d6e1db;
+      stroke-dasharray: 2 3;
+      stroke-width: .85
+    }
+
+    .month {
+      fill: #566a64;
+      font-size: 9.5px
+    }
+
+    .value {
+      fill: #485e56;
+      font-size: 10.5px;
+      font-weight: 600;
+      paint-order: stroke;
+      stroke: #fff;
+      stroke-width: 2.7px;
+      stroke-linejoin: round
+    }
+
+    .line {
+      fill: none;
+      stroke: var(--series);
+      stroke-linejoin: round;
+      stroke-linecap: round;
+      stroke-width: 2.5
+    }
+
+    .prior {
+      stroke: #81928a;
+      stroke-width: 1.7
+    }
+
+    circle {
+      fill: #fff;
+      stroke: #81928a;
+      stroke-width: 1.6
+    }
+
+    .late circle {
+      fill: var(--series);
+      stroke: #fff
+    }
+
+    .late .value,
+    .late .month {
+      fill: var(--series);
+      font-weight: bold
+    }
+
+    details {
+      border-block: 1px solid var(--rule);
+      background: #f3f5ef
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 600;
+      padding: 12px 16px
+    }
+
+    #definitions {
+      padding: 8px 16px;
+      color: #49615c;
+      font-size: 14px
+    }
+
+    .scroll {
+      background: white
+    }
+
+    .legend,
+    .unit {
+      color: #49615c
+    }
+
+    @media(max-width:850px) {
+      .pairs {
+        grid-template-columns: 1fr
+      }
+    }
+
+    @media print {
+      .chart {
+        break-inside: avoid
+      }
+    }
+
+    #source-monthly thead th:nth-child(2),
+    #source-monthly tbody th[scope="row"] {
+      text-align: center;
+    }
+    .focus-band {
+      --band-fill: #fff2e6;
+      --band-ink: #483529;
+      --band-edge: #d78b50;
+    }
+    .focus-band td strong {
+      color: #a33b00;
+      font-weight: 900;
+    }
+    .focus-band > th, .focus-band > td {
+      background: var(--band-fill);
+      color: var(--band-ink);
+    }
+    .focus-band > th {
+      border-inline-start: 4px solid var(--band-edge);
+    }
+    .age-flow { display:grid; grid-template-columns:1fr auto 1fr auto 1.55fr; align-items:center; gap:10px; margin:14px 0 20px }
+    .age-stage,.age-parts { background:#f3f8f5; border:1px solid #cad9d5; border-radius:8px; padding:14px }
+    .age-stage strong,.age-flow small,.age-table small { display:block }
+    .age-stage strong { font-size:1.25rem; color:#195e50 }
+    .age-flow small,.age-table small { color:#49615c }
+    .age-parts>div { display:grid; grid-template-columns:1fr auto; gap:0 8px; padding:5px 0 }
+    .age-parts>div+div { border-top:1px solid #cad9d5 }
+    .age-parts small { grid-column:1/-1 }
+    .age-arrow::before { content:"→"; color:#237263 }
+    @media(max-width:750px){.age-flow{grid-template-columns:1fr;gap:4px}.age-arrow{text-align:center}.age-arrow::before{content:"↓"}}
+    .age-parts > .d1-mark {
+      background: #fff0de;
+      color: #973800;
+      font-weight: 800;
+    }
+    .age-parts > .d1-mark small { color: inherit }
+    .age-parts > .d1-mark { padding: 6px 8px; border-inline-start: 4px solid #bf550f }
+  </style>
+</head>
+
+<body>
+  <main>
+    <header>
+      <p class="meta">台灣金好運　／　2026 年 6 至 11 月</p>
+      <h1>新玩家客單價縮減分析</h1>
+
+      <nav aria-label="報告目錄"><strong>目錄</strong>
+        <a href="#age-revenue">首日營收貢獻</a>
+        <a href="#observations">初步數據觀察</a>
+        <a href="#devices">新舊裝置</a>
+        <a href="#spend-bands">儲值分布</a>
+        <a href="#purchase-patterns">購買行為</a>
+        <a href="#follow-up">後續查核</a>
+        <a href="#install-sources">附錄：安裝來源分析</a>
+      </nav>
+    </header>
+    <section aria-labelledby="age-revenue">
+      <h2 id="age-revenue">一、首日儲值對平台營收的貢獻</h2>
+      <p class="lead">6 至 11 月，一般玩家平均每月儲值 80,038,113 元。創帳首日平均每月貢獻 262,372 元，占平台營收 0.33％，占創帳 30 日內營收 15.27％。</p>
+      <figure aria-labelledby="age-flow-caption"><figcaption id="age-flow-caption"><h3>從平台月均營收看創帳首月的儲值分布</h3></figcaption>
+        <div class="age-flow">
+          <div class="age-stage"><span>平台月均營收</span><strong>80,038,113 元</strong><small>一般玩家全部儲值</small></div>
+          <span class="age-arrow" aria-hidden="true"></span>
+          <div class="age-stage"><span>創帳 30 日內月均營收</span><strong>1,718,570 元</strong><small>占平台 2.15％</small></div>
+          <span class="age-arrow" aria-hidden="true"></span>
+          <div class="age-parts"><div class="d1-mark"><span>首日</span><strong>262,372 元</strong><small>占 30 日內 15.27％</small></div><div><span>第 2～7 日</span><strong>485,525 元</strong><small>占 30 日內 28.25％</small></div><div><span>第 8～14 日</span><strong>344,315 元</strong><small>占 30 日內 20.03％</small></div><div><span>第 15～30 日</span><strong>626,358 元</strong><small>占 30 日內 36.45％</small></div></div>
+        </div>
+      </figure>
+      <p>9 至 10 月，平台儲值營收減少 2,044,242 元，其中首日營收減少 42,304 元，占平台淨減額的 2.07％。以下各章聚焦這一部分，追查首日付費人數增加、客單價仍下降的原因。</p>
+      <details><summary>6 至 11 月各帳齡區間營收與平台占比</summary>
+        <div class="scroll" tabindex="0" role="region" aria-label="逐月帳齡營收與占比"><table class="age-table"><caption>依儲值發生月份統計，各格列營收（新台幣元）及占該月平台營收比例</caption>
+          <thead><tr><th scope="col">月份</th><th scope="col">平台總營收</th><th scope="col">首日</th><th scope="col">第 2～7 日</th><th scope="col">第 8～14 日</th><th scope="col">第 15～30 日</th><th scope="col">第 31～180 日</th><th scope="col">第 181 日以上</th></tr></thead><tbody>
+            <tr><th scope="row">6 月</th><td>85,982,844<small>100.00％</small></td><td>394,540<small>0.46％</small></td><td>504,338<small>0.59％</small></td><td>280,112<small>0.33％</small></td><td>880,245<small>1.02％</small></td><td>6,045,294<small>7.03％</small></td><td>77,878,315<small>90.57％</small></td></tr>
+            <tr><th scope="row">7 月</th><td>85,843,089<small>100.00％</small></td><td>301,831<small>0.35％</small></td><td>401,659<small>0.47％</small></td><td>234,423<small>0.27％</small></td><td>533,909<small>0.62％</small></td><td>5,790,258<small>6.75％</small></td><td>78,581,009<small>91.54％</small></td></tr>
+            <tr><th scope="row">8 月</th><td>81,726,653<small>100.00％</small></td><td>231,965<small>0.28％</small></td><td>752,669<small>0.92％</small></td><td>324,567<small>0.40％</small></td><td>526,363<small>0.64％</small></td><td>4,672,986<small>5.72％</small></td><td>75,218,103<small>92.04％</small></td></tr>
+            <tr><th scope="row">9 月</th><td>78,261,162<small>100.00％</small></td><td>246,650<small>0.32％</small></td><td>497,293<small>0.64％</small></td><td>636,187<small>0.81％</small></td><td>947,534<small>1.21％</small></td><td>3,573,645<small>4.57％</small></td><td>72,359,853<small>92.46％</small></td></tr>
+            <tr><th scope="row">10 月</th><td>76,216,920<small>100.00％</small></td><td>204,346<small>0.27％</small></td><td>382,914<small>0.50％</small></td><td>312,912<small>0.41％</small></td><td>406,754<small>0.53％</small></td><td>4,929,966<small>6.47％</small></td><td>69,980,028<small>91.82％</small></td></tr>
+            <tr><th scope="row">11 月</th><td>72,198,007<small>100.00％</small></td><td>194,897<small>0.27％</small></td><td>374,277<small>0.52％</small></td><td>277,691<small>0.38％</small></td><td>463,344<small>0.64％</small></td><td>3,006,918<small>4.16％</small></td><td>67,880,880<small>94.02％</small></td></tr>
+            <tr><th scope="row">半年合計</th><td>480,228,675<small>100.00％</small></td><td>1,574,229<small>0.33％</small></td><td>2,913,150<small>0.61％</small></td><td>2,065,892<small>0.43％</small></td><td>3,758,149<small>0.78％</small></td><td>28,019,067<small>5.83％</small></td><td>441,898,188<small>92.02％</small></td></tr>
+          </tbody></table></div>
+        <p class="meta">一般玩家沿用本報告口徑，排除 GameAccount 員工與 SpecialUser 幣商名單。按儲值紀錄的 ProDate 歸月，加總正額 BuyNumber；以帳號最早創帳 ProDate 為第 1 日，隔日為第 2 日。月均為六個完整月份的合計除以 6；半年占比採半年合計金額計算。</p>
+        <p class="meta">一個帳號缺少創帳紀錄，但在 2019 年 11 月 21 日已有儲值，足以確認本期帳齡超過 180 日。其 22,185 元已按實際儲值月份計入第 181 日以上，未重複加計；六個月各區間逐月加總均等於平台總額。</p>
+      </details>
+    </section>
+    <section aria-labelledby="finding">
+      <div id="observations">
+        <h2 id="finding">二、新增玩家與首日付費</h2>
+        <p class="lead">9 至 11 月，新增玩家與首日付費玩家逐月增加，但客單價下跌 38.6％，而新付費營收減少了 21.0％。</p>
+      </div>
+      <div id="trends">
+        <div class="section-head">
+          <h3>月度趨勢</h3><span class="legend">底色標示 9 至 11 月。</span>
+        </div>
+        <div class="pairs">
+          <div class="pair">
+            <h3>玩家人數</h3>
+            <figure class="chart people">
+              <figcaption>
+                <h4>新增玩家數</h4><span class="unit">人</span>
+              </figcaption>
+              <svg viewBox="23 8 328 109" role="img" aria-labelledby="players-title players-desc">
+                <title id="players-title">新增玩家數月趨勢</title>
+                <desc id="players-desc">6 月 15,418 人，7 月 11,575 人，8 月 8,475 人，9 月 7,060 人，10 月 9,076 人，11 月 10,111 人。
+                </desc>
+                <rect class="focus" x="201" y="13" width="146" height="82" rx="4" />
+                <line class="gridline" x1="43" x2="338" y1="91.66666666666667" y2="91.66666666666667" />
+                <line class="gridline" x1="43" x2="338" y1="62.333333333333336" y2="62.333333333333336" />
+                <line class="gridline" x1="43" x2="338" y1="33" y2="33" />
+                <polyline class="line prior" points="47,45.62 103,64.41 159,79.57 215,86.48" />
+                <polyline class="line" points="215,86.48 271,76.63 327,71.57" />
+                <g class="early">
+                  <circle cx="47" cy="45.62" r="3.3" /><text class="value" x="47" y="36.62"
+                    text-anchor="middle">15,418</text><text class="month" x="47" y="110" text-anchor="middle">6 月</text>
+                </g>
+                <g class="early">
+                  <circle cx="103" cy="64.41" r="3.3" /><text class="value" x="103" y="55.41"
+                    text-anchor="middle">11,575</text><text class="month" x="103" y="110" text-anchor="middle">7
+                    月</text>
+                </g>
+                <g class="early">
+                  <circle cx="159" cy="79.57" r="3.3" /><text class="value" x="159" y="70.57"
+                    text-anchor="middle">8,475</text><text class="month" x="159" y="110" text-anchor="middle">8 月</text>
+                </g>
+                <g class="late">
+                  <circle cx="215" cy="86.48" r="3.3" /><text class="value" x="215" y="77.48"
+                    text-anchor="middle">7,060</text><text class="month" x="215" y="110" text-anchor="middle">9 月</text>
+                </g>
+                <g class="late">
+                  <circle cx="271" cy="76.63" r="3.3" /><text class="value" x="271" y="67.63"
+                    text-anchor="middle">9,076</text><text class="month" x="271" y="110" text-anchor="middle">10
+                    月</text>
+                </g>
+                <g class="late">
+                  <circle cx="327" cy="71.57" r="3.3" /><text class="value" x="327" y="62.56999999999999"
+                    text-anchor="middle">10,111</text><text class="month" x="327" y="110" text-anchor="middle">11
+                    月</text>
+                </g>
+              </svg>
+            </figure>
+            <figure class="chart people">
+              <figcaption>
+                <h4>新付費人數</h4><span class="unit">人</span>
+              </figcaption>
+              <svg viewBox="23 8 328 109" role="img" aria-labelledby="payers-title payers-desc">
+                <title id="payers-title">新付費人數月趨勢</title>
+                <desc id="payers-desc">6 月 696 人，7 月 533 人，8 月 475 人，9 月 419 人，10 月 514 人，11 月 539 人。</desc>
+                <rect class="focus" x="201" y="13" width="146" height="82" rx="4" />
+                <line class="gridline" x1="43" x2="338" y1="77" y2="77" />
+                <line class="gridline" x1="43" x2="338" y1="55" y2="55" />
+                <line class="gridline" x1="43" x2="338" y1="33" y2="33" />
+                <polyline class="line prior" points="47,44.44 103,62.37 159,68.75 215,74.91" />
+                <polyline class="line" points="215,74.91 271,64.46 327,61.71" />
+                <g class="early">
+                  <circle cx="47" cy="44.44" r="3.3" /><text class="value" x="47" y="35.44"
+                    text-anchor="middle">696</text><text class="month" x="47" y="110" text-anchor="middle">6 月</text>
+                </g>
+                <g class="early">
+                  <circle cx="103" cy="62.37" r="3.3" /><text class="value" x="103" y="53.37"
+                    text-anchor="middle">533</text><text class="month" x="103" y="110" text-anchor="middle">7 月</text>
+                </g>
+                <g class="early">
+                  <circle cx="159" cy="68.75" r="3.3" /><text class="value" x="159" y="59.75"
+                    text-anchor="middle">475</text><text class="month" x="159" y="110" text-anchor="middle">8 月</text>
+                </g>
+                <g class="late">
+                  <circle cx="215" cy="74.91" r="3.3" /><text class="value" x="215" y="65.91"
+                    text-anchor="middle">419</text><text class="month" x="215" y="110" text-anchor="middle">9 月</text>
+                </g>
+                <g class="late">
+                  <circle cx="271" cy="64.46" r="3.3" /><text class="value" x="271" y="55.459999999999994"
+                    text-anchor="middle">514</text><text class="month" x="271" y="110" text-anchor="middle">10 月</text>
+                </g>
+                <g class="late">
+                  <circle cx="327" cy="61.71" r="3.3" /><text class="value" x="327" y="52.71"
+                    text-anchor="middle">539</text><text class="month" x="327" y="110" text-anchor="middle">11 月</text>
+                </g>
+              </svg>
+            </figure>
+          </div>
+          <div class="pair">
+            <h3>首日付費金額</h3>
+            <figure class="chart money">
+              <figcaption>
+                <h4>新付費營收</h4><span class="unit">新台幣元</span>
+              </figcaption>
+              <svg viewBox="23 8 328 109" role="img" aria-labelledby="revenue-title revenue-desc">
+                <title id="revenue-title">新付費營收月趨勢</title>
+                <desc id="revenue-desc">6 月 394,540 新台幣元，7 月 301,831 新台幣元，8 月 231,965 新台幣元，9 月 246,650 新台幣元，10 月 204,346
+                  新台幣元，11 月 194,897 新台幣元。</desc>
+                <rect class="focus" x="201" y="13" width="146" height="82" rx="4" />
+                <line class="gridline" x1="43" x2="338" y1="77" y2="77" />
+                <line class="gridline" x1="43" x2="338" y1="55" y2="55" />
+                <line class="gridline" x1="43" x2="338" y1="33" y2="33" />
+                <polyline class="line prior" points="47,34.2 103,54.6 159,69.97 215,66.74" />
+                <polyline class="line" points="215,66.74 271,76.04 327,78.12" />
+                <g class="early">
+                  <circle cx="47" cy="34.2" r="3.3" /><text class="value" x="47" y="25.200000000000003"
+                    text-anchor="middle">394,540</text><text class="month" x="47" y="110" text-anchor="middle">6
+                    月</text>
+                </g>
+                <g class="early">
+                  <circle cx="103" cy="54.6" r="3.3" /><text class="value" x="103" y="45.6"
+                    text-anchor="middle">301,831</text><text class="month" x="103" y="110" text-anchor="middle">7
+                    月</text>
+                </g>
+                <g class="early">
+                  <circle cx="159" cy="69.97" r="3.3" /><text class="value" x="159" y="60.97"
+                    text-anchor="middle">231,965</text><text class="month" x="159" y="110" text-anchor="middle">8
+                    月</text>
+                </g>
+                <g class="late">
+                  <circle cx="215" cy="66.74" r="3.3" /><text class="value" x="215" y="57.739999999999995"
+                    text-anchor="middle">246,650</text><text class="month" x="215" y="110" text-anchor="middle">9
+                    月</text>
+                </g>
+                <g class="late">
+                  <circle cx="271" cy="76.04" r="3.3" /><text class="value" x="271" y="67.04"
+                    text-anchor="middle">204,346</text><text class="month" x="271" y="110" text-anchor="middle">10
+                    月</text>
+                </g>
+                <g class="late">
+                  <circle cx="327" cy="78.12" r="3.3" /><text class="value" x="327" y="69.12"
+                    text-anchor="middle">194,897</text><text class="month" x="327" y="110" text-anchor="middle">11
+                    月</text>
+                </g>
+              </svg>
+            </figure>
+            <figure class="chart money">
+              <figcaption>
+                <h4>客單價</h4><span class="unit">新台幣元／付費帳號</span>
+              </figcaption>
+              <svg viewBox="23 8 328 109" role="img" aria-labelledby="price-title price-desc">
+                <title id="price-title">客單價月趨勢</title>
+                <desc id="price-desc">6 月 566.87 元／付費帳號，7 月 566.29 元／付費帳號，8 月 488.35 元／付費帳號，9 月 588.66 元／付費帳號，10 月
+                  397.56 元／付費帳號，11 月 361.59 元／付費帳號。</desc>
+                <rect class="focus" x="201" y="13" width="146" height="82" rx="4" />
+                <line class="gridline" x1="43" x2="338" y1="91.66666666666667" y2="91.66666666666667" />
+                <line class="gridline" x1="43" x2="338" y1="62.333333333333336" y2="62.333333333333336" />
+                <line class="gridline" x1="43" x2="338" y1="33" y2="33" />
+                <polyline class="line prior" points="47,37.86 103,37.94 159,49.38 215,34.66" />
+                <polyline class="line" points="215,34.66 271,62.69 327,67.97" />
+                <g class="early">
+                  <circle cx="47" cy="37.86" r="3.3" /><text class="value" x="47" y="28.86"
+                    text-anchor="middle">566.87</text><text class="month" x="47" y="110" text-anchor="middle">6 月</text>
+                </g>
+                <g class="early">
+                  <circle cx="103" cy="37.94" r="3.3" /><text class="value" x="103" y="28.939999999999998"
+                    text-anchor="middle">566.29</text><text class="month" x="103" y="110" text-anchor="middle">7
+                    月</text>
+                </g>
+                <g class="early">
+                  <circle cx="159" cy="49.38" r="3.3" /><text class="value" x="159" y="40.38"
+                    text-anchor="middle">488.35</text><text class="month" x="159" y="110" text-anchor="middle">8
+                    月</text>
+                </g>
+                <g class="late">
+                  <circle cx="215" cy="34.66" r="3.3" /><text class="value" x="215" y="25.659999999999997"
+                    text-anchor="middle">588.66</text><text class="month" x="215" y="110" text-anchor="middle">9
+                    月</text>
+                </g>
+                <g class="late">
+                  <circle cx="271" cy="62.69" r="3.3" /><text class="value" x="271" y="53.69"
+                    text-anchor="middle">397.56</text><text class="month" x="271" y="110" text-anchor="middle">10
+                    月</text>
+                </g>
+                <g class="late">
+                  <circle cx="327" cy="67.97" r="3.3" /><text class="value" x="327" y="58.97"
+                    text-anchor="middle">361.59</text><text class="month" x="327" y="110" text-anchor="middle">11
+                    月</text>
+                </g>
+              </svg>
+            </figure>
+          </div>
+        </div>
+      </div>
+      <div class="analysis">
+        <p>新增玩家從 7,060 人增至 10,111 人，首日付費玩家也從 419 人增至 539 人。但每位付費玩家的首日平均儲值從 <strong>588.66 元降至 361.59
+            元</strong>，跌幅抵銷了付費人數的增幅，首日營收合計減少 <strong>51,753 元</strong>。</p>
+        <p style="margin-top:8px">降幅集中在 9 至 10 月。當月多了 95 位首日付費玩家，營收仍減少 42,304 元，占整段期間降幅約 82％。10 至 11 月再增 25 位，營收續減 9,449
+          元。</p>
+      </div>
+      <details id="monthly">
+        <summary>月度數據表與指標定義</summary>
+        <div class="scroll" tabindex="0" role="region" aria-label="月度數據表">
+          <table>
+            <caption>月度數據表（2026 年 6 至 11 月，每月完整月份）</caption>
+            <thead>
+              <tr>
+                <th scope="col">月份</th>
+                <th scope="col">新增玩家數</th>
+                <th scope="col">新付費人數</th>
+                <th scope="col">首日付費率</th>
+                <th scope="col">新付費營收（元）</th>
+                <th scope="col">客單價（元）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">6 月</th>
+                <td>15,418</td>
+                <td>696</td>
+                <td>4.51％</td>
+                <td>394,540</td>
+                <td>566.87</td>
+              </tr>
+              <tr>
+                <th scope="row">7 月</th>
+                <td>11,575</td>
+                <td>533</td>
+                <td>4.60％</td>
+                <td>301,831</td>
+                <td>566.29</td>
+              </tr>
+              <tr>
+                <th scope="row">8 月</th>
+                <td>8,475</td>
+                <td>475</td>
+                <td>5.60％</td>
+                <td>231,965</td>
+                <td>488.35</td>
+              </tr>
+              <tr>
+                <th scope="row">9 月</th>
+                <td>7,060</td>
+                <td>419</td>
+                <td>5.93％</td>
+                <td>246,650</td>
+                <td>588.66</td>
+              </tr>
+              <tr>
+                <th scope="row">10 月</th>
+                <td>9,076</td>
+                <td>514</td>
+                <td>5.66％</td>
+                <td>204,346</td>
+                <td>397.56</td>
+              </tr>
+              <tr>
+                <th scope="row">11 月</th>
+                <td>10,111</td>
+                <td>539</td>
+                <td>5.33％</td>
+                <td>194,897</td>
+                <td>361.59</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div id="definitions"><strong>指標定義</strong>
+          <ul>
+            <li><b>新增玩家數</b>　依帳號最早一筆創帳紀錄的 ProDate 歸入月份，每個帳號計一次。</li>
+            <li><b>新付費人數</b>　在創帳當日有正額儲值的新增玩家數，每個帳號計一次。</li>
+            <li><b>首日付費率</b>　新付費人數 ÷ 新增玩家數。</li>
+            <li><b>新付費營收</b>　加總新增玩家在創帳當日的所有正額儲值，以新台幣計。次日起的儲值未計入。</li>
+            <li><b>客單價</b>　新付費營收 ÷ 新付費人數，單位為元／付費帳號。</li>
+          </ul>
+        </div>
+      </details>
+    </section>
+    <section aria-labelledby="devices">
+      <h2 id="devices">三、新裝置與舊裝置創帳</h2>
+      <p class="lead">9 至 10 月，新裝置首日付費玩家從 289 人增至 346 人，客單價卻從 541.73 元降至 380.11 元，減少 161.62 元（29.8％）。</p>
+      <div class="section-head"><h3>新裝置月度趨勢</h3><span class="legend">底色標示 9 至 10 月。</span></div>
+      <div class="pairs"><div class="pair"><h3>玩家人數</h3><figure class="chart people"><figcaption><h4>新增玩家數</h4><span class="unit">人</span></figcaption>
+<svg viewBox="16 8 346 109" role="img" aria-labelledby="dev-users-title dev-users-desc"><title id="dev-users-title">新裝置新增玩家數月趨勢</title><desc id="dev-users-desc">6 月 12,361 人，7 月 8,849 人，8 月 6,143 人，9 月 5,034 人，10 月 6,479 人，11 月 7,625 人。</desc>
+<rect class="focus" x="201" y="13" width="90" height="82" rx="4" />
+<line class="gridline" x1="43" x2="338" y1="35" y2="35"/>
+<line class="gridline" x1="43" x2="338" y1="59" y2="59"/>
+<line class="gridline" x1="43" x2="338" y1="83" y2="83"/>
+<polyline class="line prior" points="47,35 103,58.01 159,75.73 215,83"/><polyline class="line prior" points="271,73.53 327,66.03"/><polyline class="line" points="215,83 271,73.53"/>
+<g class="early"><circle cx="47" cy="35" r="3.3"/><text class="value" x="47" y="26.00" text-anchor="middle">12,361</text><text class="month" x="47" y="110" text-anchor="middle">6 月</text></g>
+<g class="early"><circle cx="103" cy="58.01" r="3.3"/><text class="value" x="103" y="49.01" text-anchor="middle">8,849</text><text class="month" x="103" y="110" text-anchor="middle">7 月</text></g>
+<g class="early"><circle cx="159" cy="75.73" r="3.3"/><text class="value" x="159" y="66.73" text-anchor="middle">6,143</text><text class="month" x="159" y="110" text-anchor="middle">8 月</text></g>
+<g class="late"><circle cx="215" cy="83" r="3.3"/><text class="value" x="215" y="74.00" text-anchor="middle">5,034</text><text class="month" x="215" y="110" text-anchor="middle">9 月</text></g>
+<g class="late"><circle cx="271" cy="73.53" r="3.3"/><text class="value" x="271" y="64.53" text-anchor="middle">6,479</text><text class="month" x="271" y="110" text-anchor="middle">10 月</text></g>
+<g class="early"><circle cx="327" cy="66.03" r="3.3"/><text class="value" x="327" y="57.03" text-anchor="middle">7,625</text><text class="month" x="327" y="110" text-anchor="middle">11 月</text></g></svg></figure><figure class="chart people"><figcaption><h4>新付費人數</h4><span class="unit">人</span></figcaption>
+<svg viewBox="16 8 346 109" role="img" aria-labelledby="dev-paid-title dev-paid-desc"><title id="dev-paid-title">新裝置新付費人數月趨勢</title><desc id="dev-paid-desc">6 月 529 人，7 月 382 人，8 月 345 人，9 月 289 人，10 月 346 人，11 月 373 人。</desc>
+<rect class="focus" x="201" y="13" width="90" height="82" rx="4" />
+<line class="gridline" x1="43" x2="338" y1="35" y2="35"/>
+<line class="gridline" x1="43" x2="338" y1="59" y2="59"/>
+<line class="gridline" x1="43" x2="338" y1="83" y2="83"/>
+<polyline class="line prior" points="47,35 103,64.4 159,71.8 215,83"/><polyline class="line prior" points="271,71.6 327,66.2"/><polyline class="line" points="215,83 271,71.6"/>
+<g class="early"><circle cx="47" cy="35" r="3.3"/><text class="value" x="47" y="26.00" text-anchor="middle">529</text><text class="month" x="47" y="110" text-anchor="middle">6 月</text></g>
+<g class="early"><circle cx="103" cy="64.4" r="3.3"/><text class="value" x="103" y="55.40" text-anchor="middle">382</text><text class="month" x="103" y="110" text-anchor="middle">7 月</text></g>
+<g class="early"><circle cx="159" cy="71.8" r="3.3"/><text class="value" x="159" y="62.80" text-anchor="middle">345</text><text class="month" x="159" y="110" text-anchor="middle">8 月</text></g>
+<g class="late"><circle cx="215" cy="83" r="3.3"/><text class="value" x="215" y="74.00" text-anchor="middle">289</text><text class="month" x="215" y="110" text-anchor="middle">9 月</text></g>
+<g class="late"><circle cx="271" cy="71.6" r="3.3"/><text class="value" x="271" y="62.60" text-anchor="middle">346</text><text class="month" x="271" y="110" text-anchor="middle">10 月</text></g>
+<g class="early"><circle cx="327" cy="66.2" r="3.3"/><text class="value" x="327" y="57.20" text-anchor="middle">373</text><text class="month" x="327" y="110" text-anchor="middle">11 月</text></g></svg></figure></div>
+      <div class="pair"><h3>首日付費金額</h3><figure class="chart money"><figcaption><h4>新付費營收</h4><span class="unit">新台幣元</span></figcaption>
+<svg viewBox="16 8 346 109" role="img" aria-labelledby="dev-rev-title dev-rev-desc"><title id="dev-rev-title">新裝置新付費營收月趨勢</title><desc id="dev-rev-desc">6 月 278,233 新台幣元，7 月 203,107 新台幣元，8 月 170,210 新台幣元，9 月 156,561 新台幣元，10 月 131,518 新台幣元，11 月 144,242 新台幣元。</desc>
+<rect class="focus" x="201" y="13" width="90" height="82" rx="4" />
+<line class="gridline" x1="43" x2="338" y1="35" y2="35"/>
+<line class="gridline" x1="43" x2="338" y1="59" y2="59"/>
+<line class="gridline" x1="43" x2="338" y1="83" y2="83"/>
+<polyline class="line prior" points="47,35 103,59.58 159,70.34 215,74.81"/><polyline class="line prior" points="271,83 327,78.84"/><polyline class="line" points="215,74.81 271,83"/>
+<g class="early"><circle cx="47" cy="35" r="3.3"/><text class="value" x="47" y="26.00" text-anchor="middle">278,233</text><text class="month" x="47" y="110" text-anchor="middle">6 月</text></g>
+<g class="early"><circle cx="103" cy="59.58" r="3.3"/><text class="value" x="103" y="50.58" text-anchor="middle">203,107</text><text class="month" x="103" y="110" text-anchor="middle">7 月</text></g>
+<g class="early"><circle cx="159" cy="70.34" r="3.3"/><text class="value" x="159" y="61.34" text-anchor="middle">170,210</text><text class="month" x="159" y="110" text-anchor="middle">8 月</text></g>
+<g class="late"><circle cx="215" cy="74.81" r="3.3"/><text class="value" x="215" y="65.81" text-anchor="middle">156,561</text><text class="month" x="215" y="110" text-anchor="middle">9 月</text></g>
+<g class="late"><circle cx="271" cy="83" r="3.3"/><text class="value" x="271" y="74.00" text-anchor="middle">131,518</text><text class="month" x="271" y="110" text-anchor="middle">10 月</text></g>
+<g class="early"><circle cx="327" cy="78.84" r="3.3"/><text class="value" x="327" y="69.84" text-anchor="middle">144,242</text><text class="month" x="327" y="110" text-anchor="middle">11 月</text></g></svg></figure><figure class="chart money"><figcaption><h4>客單價</h4><span class="unit">新台幣元／付費帳號</span></figcaption>
+<svg viewBox="16 8 346 109" role="img" aria-labelledby="dev-avg-title dev-avg-desc"><title id="dev-avg-title">新裝置客單價月趨勢</title><desc id="dev-avg-desc">6 月 525.96 新台幣元／付費帳號，7 月 531.69 新台幣元／付費帳號，8 月 493.36 新台幣元／付費帳號，9 月 541.73 新台幣元／付費帳號，10 月 380.11 新台幣元／付費帳號，11 月 386.71 新台幣元／付費帳號。</desc>
+<rect class="focus" x="201" y="13" width="90" height="82" rx="4" />
+<line class="gridline" x1="43" x2="338" y1="35" y2="35"/>
+<line class="gridline" x1="43" x2="338" y1="59" y2="59"/>
+<line class="gridline" x1="43" x2="338" y1="83" y2="83"/>
+<polyline class="line prior" points="47,39.68 103,37.98 159,49.37 215,35"/><polyline class="line prior" points="271,83 327,81.04"/><polyline class="line" points="215,35 271,83"/>
+<g class="early"><circle cx="47" cy="39.68" r="3.3"/><text class="value" x="47" y="30.68" text-anchor="middle">525.96</text><text class="month" x="47" y="110" text-anchor="middle">6 月</text></g>
+<g class="early"><circle cx="103" cy="37.98" r="3.3"/><text class="value" x="103" y="28.98" text-anchor="middle">531.69</text><text class="month" x="103" y="110" text-anchor="middle">7 月</text></g>
+<g class="early"><circle cx="159" cy="49.37" r="3.3"/><text class="value" x="159" y="40.37" text-anchor="middle">493.36</text><text class="month" x="159" y="110" text-anchor="middle">8 月</text></g>
+<g class="late"><circle cx="215" cy="35" r="3.3"/><text class="value" x="215" y="26.00" text-anchor="middle">541.73</text><text class="month" x="215" y="110" text-anchor="middle">9 月</text></g>
+<g class="late"><circle cx="271" cy="83" r="3.3"/><text class="value" x="271" y="74.00" text-anchor="middle">380.11</text><text class="month" x="271" y="110" text-anchor="middle">10 月</text></g>
+<g class="early"><circle cx="327" cy="81.04" r="3.3"/><text class="value" x="327" y="72.04" text-anchor="middle">386.71</text><text class="month" x="327" y="110" text-anchor="middle">11 月</text></g></svg></figure></div></div>
+      <div class="analysis">
+        <p>9 至 10 月，新、舊裝置組的首日付費人數均增加，營收卻下降。11 月新裝置組增至 373 位首日付費玩家，首日營收回升至 144,242 元，客單價為 386.71 元。</p>
+        <p>裝置識別碼（UUID）取自 <code>_p_AccountCreate.UDID</code>。玩家創帳時，若該識別碼曾在較早的創帳紀錄出現，即歸入舊裝置；首次出現歸入新裝置。先查完整裝置歷史，再排除幣商與員工。新裝置可能包含換機的既有玩家。</p>
+      </div>
+      <details><summary>新、舊裝置月度數據表與分類口徑</summary>
+        <div class="scroll" tabindex="0" role="region" aria-label="裝置分組月表"><table>
+        <caption>2026 年 6 至 11 月，按帳號首次創帳月份與裝置分類</caption>
+        <thead><tr><th scope="col">裝置</th><th scope="col">月份</th><th scope="col">新增玩家數</th><th scope="col">首日付費人數</th><th scope="col">首日付費率</th><th scope="col">首日營收（元）</th><th scope="col">客單價（元）</th></tr></thead><tbody>
+        <tr><th scope="row">新裝置</th><td>6 月</td><td>12,361</td><td>529</td><td>4.28％</td><td>278,233</td><td>525.96</td></tr>
+        <tr><th scope="row">新裝置</th><td>7 月</td><td>8,849</td><td>382</td><td>4.32％</td><td>203,107</td><td>531.69</td></tr>
+        <tr><th scope="row">新裝置</th><td>8 月</td><td>6,143</td><td>345</td><td>5.62％</td><td>170,210</td><td>493.36</td></tr>
+        <tr><th scope="row">新裝置</th><td>9 月</td><td>5,034</td><td>289</td><td>5.74％</td><td>156,561</td><td>541.73</td></tr>
+        <tr><th scope="row">新裝置</th><td>10 月</td><td>6,479</td><td>346</td><td>5.34％</td><td>131,518</td><td>380.11</td></tr>
+        <tr><th scope="row">新裝置</th><td>11 月</td><td>7,625</td><td>373</td><td>4.89％</td><td>144,242</td><td>386.71</td></tr>
+        <tr><th scope="row">舊裝置</th><td>6 月</td><td>3,015</td><td>166</td><td>5.51％</td><td>116,277</td><td>700.46</td></tr>
+        <tr><th scope="row">舊裝置</th><td>7 月</td><td>2,689</td><td>151</td><td>5.62％</td><td>98,724</td><td>653.80</td></tr>
+        <tr><th scope="row">舊裝置</th><td>8 月</td><td>2,301</td><td>129</td><td>5.61％</td><td>61,355</td><td>475.62</td></tr>
+        <tr><th scope="row">舊裝置</th><td>9 月</td><td>1,990</td><td>129</td><td>6.48％</td><td>89,801</td><td>696.13</td></tr>
+        <tr><th scope="row">舊裝置</th><td>10 月</td><td>2,572</td><td>168</td><td>6.53％</td><td>72,828</td><td>433.50</td></tr>
+        <tr><th scope="row">舊裝置</th><td>11 月</td><td>2,486</td><td>166</td><td>6.68％</td><td>50,655</td><td>305.15</td></tr>
+        <tr><th scope="row">識別碼缺漏</th><td>6 月</td><td>42</td><td>1</td><td>2.38％</td><td>30</td><td>30.00</td></tr>
+        <tr><th scope="row">識別碼缺漏</th><td>7 月</td><td>37</td><td>0</td><td>0.00％</td><td>0</td><td>—</td></tr>
+        <tr><th scope="row">識別碼缺漏</th><td>8 月</td><td>31</td><td>1</td><td>3.23％</td><td>400</td><td>400.00</td></tr>
+        <tr><th scope="row">識別碼缺漏</th><td>9 月</td><td>36</td><td>1</td><td>2.78％</td><td>288</td><td>288.00</td></tr>
+        <tr><th scope="row">識別碼缺漏</th><td>10 月</td><td>25</td><td>0</td><td>0.00％</td><td>0</td><td>—</td></tr>
+        <tr><th scope="row">識別碼缺漏</th><td>11 月</td><td>0</td><td>0</td><td>—</td><td>0</td><td>—</td></tr>
+        </tbody></table></div>
+        <p class="meta">識別碼缺漏的帳號單列。6 月依 ProDate 統計共有 15,419 個不重複帳號，其中 1 個列於 GameAccount 員工名單。依報告口徑排除後，新增玩家共 15,418 人，與第二章一致。</p>
+      </details>
+    </section>
+    <section aria-labelledby="spend-bands">
+      <h2 id="spend-bands">四、新裝置玩家的首日儲值分布</h2>
+      <p class="lead">首日累計儲值未滿 1,000 元的玩家增加 65 人，營收只增加 960 元；3,000 至未滿 5,000 元的玩家少了 8 人，營收減少 29,781 元。</p>
+        <div class="scroll" tabindex="0" role="region" aria-label="依每個帳號創帳當日的累計正額儲值分組">
+          <table><caption>依每個帳號創帳當日的累計正額儲值分組</caption>
+            <thead><tr><th scope="col">首日累計儲值</th><th scope="col">9 月人數</th><th scope="col">10 月人數</th><th scope="col">人數變化</th><th scope="col">9 月營收（元）</th><th scope="col">10 月營收（元）</th><th scope="col">營收變化（元）</th></tr></thead>
+            <tbody>
+              <tr class="focus-band band-growth"><th scope="row">未滿 1,000 元</th><td>249</td><td>314</td><td><strong>＋65</strong></td><td>39,172</td><td>40,132</td><td>＋960</td></tr>
+              <tr><th scope="row">1,000 至未滿 3,000 元</th><td>20</td><td>19</td><td>−1</td><td>38,557</td><td>35,915</td><td>−2,642</td></tr>
+              <tr class="focus-band band-loss"><th scope="row">3,000 至未滿 5,000 元</th><td>19</td><td>11</td><td>−8</td><td>65,809</td><td>36,028</td><td><strong>−29,781</strong></td></tr>
+              <tr><th scope="row">5,000 元以上</th><td>1</td><td>2</td><td>＋1</td><td>13,023</td><td>19,443</td><td>＋6,420</td></tr>
+              <tr><th scope="row">合計</th><td>289</td><td>346</td><td>＋57</td><td>156,561</td><td>131,518</td><td>−25,043</td></tr>
+            </tbody>
+          </table>
+        </div>
+      <div class="analysis">
+        <p><strong>付費人數的增量集中在低額端。</strong>未滿 1,000 元組從 249 人增至 314 人，增幅超過全組付費人數的淨增量（57 人）。</p>
+        <p><strong>營收缺口集中在 3,000 至未滿 5,000 元組。</strong>人數從 19 人降至 11 人（−42.1％）。以區間營收除以全組付費人數，該區間對整體客單價的貢獻從 227.71 元降至 104.13 元，少了 123.58 元，占總降幅 161.62 元的 76.5％。</p>
+      </div>
+    </section>
+    <section aria-labelledby="purchase-patterns">
+      <h2 id="purchase-patterns">五、哪些購買行為改變了？</h2>
+      <p class="lead">低額端多了只買一包首購禮包的人；3,000 至未滿 5,000 元組則少了單筆就儲值至少 3,000 元的人。</p>
+      <section aria-labelledby="purchase-under-1000">
+        <h3 id="purchase-under-1000">5.1　未滿 1,000 元：只買首購禮包的人增加</h3>
+        <div class="scroll" tabindex="0" role="region" aria-label="新裝置首購包購買與加購">
+          <table><caption>新裝置首日首購包行為（人數／比率）</caption>
+            <thead><tr><th scope="col">指標</th><th scope="col">9 月</th><th scope="col">10 月</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">未滿 1,000 元組付費人數</th><td>249</td><td>314</td></tr>
+              <tr><th scope="row">其中首日只買首購包</th><td>119</td><td>178</td></tr>
+            </tbody>
+            <tbody>
+              <tr><th colspan="3" scope="rowgroup">對照：全部新裝置新戶（含所有儲值級距）</th></tr>
+              <tr><th scope="row">全部新裝置新增帳號</th><td>5,034</td><td>6,479</td></tr>
+              <tr><th scope="row">首日購買首購包</th><td>222</td><td>282</td></tr>
+              <tr><th scope="row">占全部新裝置新戶</th><td>4.41％</td><td>4.35％</td></tr>
+              <tr><th scope="row">買包後同日另購其他品項</th><td>90</td><td>94</td></tr>
+              <tr><th scope="row">占首日買包者</th><td>40.54％</td><td>33.33％</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="analysis">
+        <p><strong>首日只買首購禮包的玩家從 119 人增至 178 人。</strong>這些玩家各買一包 30 元或 33 元禮包。增加的 59 人，相當於未滿 1,000 元組淨增人數的 91％。</p>
+        <p>放回全部新裝置新戶來看，首日買包率從 4.41％ 微降至 4.35％。買包者增加 60 人，但買包後當日再買其他品項的玩家只增加 4 人，加購率從 40.54％ 降至 33.33％。</p>
+        </div>
+      </section>
+      <section aria-labelledby="purchase-3000-5000">
+        <h3 id="purchase-3000-5000">5.2　3,000 至未滿 5,000 元：單筆大額儲值的人減少</h3>
+        <div class="scroll" tabindex="0" role="region" aria-label="首日累計 3,000 至未滿 5,000 元的玩家">
+          <table><caption>首日累計 3,000 至未滿 5,000 元的玩家</caption>
+            <thead><tr><th scope="col">儲值方式</th><th scope="col">9 月人數</th><th scope="col">10 月人數</th><th scope="col">9 月營收（元）</th><th scope="col">10 月營收（元）</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">至少一筆達 3,000 元</th><td>8</td><td>1</td><td>26,232</td><td>3,290</td></tr>
+              <tr><th scope="row">各筆未滿 3,000 元，多筆累計達標</th><td>11</td><td>10</td><td>39,577</td><td>32,738</td></tr>
+              <tr><th scope="row">合計</th><td>19</td><td>11</td><td>65,809</td><td>36,028</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="analysis">
+        <p><strong>3,000 至未滿 5,000 元組少掉的 8 人中，7 人的差額集中在單筆大額儲值。</strong>有單筆達 3,000 元的玩家從 8 人降至 1 人；靠多筆小額交易累計達標的玩家從 11 人降至 10 人。</p>
+        </div>
+      </section>
+    </section>
+    <section aria-labelledby="follow-up">
+      <h2 id="follow-up">六、可能原因與後續查核</h2>
+      <p class="lead">首購包買家增加，可先由新戶規模擴大解釋。較高面額交易減少，則有周年包退場的交易證據，活動對購買意願的影響仍待驗證。</p>
+      <div class="analysis">
+        <p><strong>首購操作是否讓原本不付費的新戶願意首購？</strong>新裝置新戶從 5,034 人增至 6,479 人。若維持 9 月買包率，10 月約有 286 人買包，接近實際的 282 人。兩月 30 元與 33 元首購包都實發 10,000 金幣。可核對 10 月 A／B 包的入口、曝光、彈窗、受眾及非金幣獎勵；若曾隨機分組，以各組全部符合資格的新戶為分母比較首日付費率。另比對買包後的曝光及下一筆交易，查明玩家少買了哪些品項。</p>
+        <p><strong>周年高優惠包退場，是否使單筆大額儲值減少？</strong>9 月該區間的 8 位大額單筆買家中，4 人選購周年包，每筆 3,290 元實發 395,984 金幣，比同面額一般交易多約 18％。10 月全平台沒有同面額且達到該入幣量的成交。可比對周年包與雙十包的上架天數、可購資格、曝光與購買率，再延長觀察期，按週比較每千名新裝置新戶中有多少人首日單筆儲值達 3,000 元。</p>
+        <p>這兩個月是不同批新戶。目前可確認低額買家與大額交易的結構變化，尚無證據顯示小額首購包使原本會大額儲值的玩家改買低價品項。</p>
+      </div>
+      <details><summary>周年包與雙十包成交明細</summary>
+        <div class="scroll" tabindex="0" role="region" aria-label="新裝置組：首日累計 3,000 至未滿 5,000 元，且單筆達 3,000 元">
+          <table><caption>新裝置組：首日累計 3,000 至未滿 5,000 元，且單筆達 3,000 元</caption>
+            <thead><tr><th scope="col">月份</th><th scope="col">品項</th><th scope="col">成交筆數</th><th scope="col">單筆金額（元）</th><th scope="col">單筆實發金幣</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">9 月</th><td>周年感謝開運金</td><td>3</td><td>3,290</td><td>395,984</td></tr>
+              <tr><th scope="row">9 月</th><td>周年感謝團圓金</td><td>1</td><td>3,290</td><td>395,984</td></tr>
+              <tr><th scope="row">9 月</th><td>default（一般交易）</td><td>3</td><td>3,290</td><td>335,580</td></tr>
+              <tr><th scope="row">9 月</th><td>周年好運小瑪莉</td><td>1</td><td>3,000</td><td>312,120</td></tr>
+              <tr><th scope="row">10 月</th><td>雙十同慶加碼禮</td><td>1</td><td>3,290</td><td>379,205</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+    <section aria-labelledby="install-sources">
+      <h2 id="install-sources">附錄　安裝來源分析</h2>
+      <p class="lead">9 至 11 月，Google Ads 與 AppLovin 貢獻近七成新增玩家增量，而整體客單價跌幅則有七成來自自然流量與未知來源。</p>
+      <div class="analysis">
+        <p>
+          <strong>自然流量的客單價下滑，對整體影響最大。</strong>
+          首日付費人數從 123 人增至 160 人，但客單價從 629.08 元逐月降至 339.56 元。
+          此來源在 9 月與 11 月均占首日付費玩家約三成，約占整體客單價跌幅的 37.8％。
+        </p>
+        <p><strong>未知來源（Unknown）的營收減少最多，對整體客單價的影響居次。</strong>首日營收減少 56,607 元，降幅集中在 9 至 10 月。從 9 月到 11 月，此來源的客單價從 987.49
+          元降至 545.47 元，占全體首日付費玩家的比重也從 17.9％ 降至 5.9％，合計約占整體客單價跌幅的 32.6％。</p>
+        <p><strong>Google Ads 與 AppLovin 帶來最多新增玩家，首日付費表現低於整體。</strong>兩者分別增加 1,335 人與 791 人，合計占新增玩家淨增量的 69.7％。11
+          月，兩者的首日付費率分別為 4.04％ 與 0.51％，客單價為 299.97 元與 30.00 元，均低於整體的 5.33％ 與 361.59 元。</p>
+      </div>
+      <details id="source-monthly">
+        <summary>各安裝來源月度數據表</summary>
+        <div class="scroll" tabindex="0" role="region" aria-label="各安裝來源月度數據表">
+          <table>
+            <caption>安裝來源依三個月合計新增人數排序</caption>
+            <thead>
+              <tr>
+                <th scope="col">安裝來源</th>
+                <th scope="col">月份</th>
+                <th scope="col">新增玩家數</th>
+                <th scope="col">新付費人數</th>
+                <th scope="col">首日付費率</th>
+                <th scope="col">新付費營收（元）</th>
+                <th scope="col">客單價（元）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th class="source" rowspan="3" scope="rowgroup">Google Ads</th>
+                <th scope="row">9 月</th>
+                <td>2,082</td>
+                <td>104</td>
+                <td>5.00％</td>
+                <td>38,545</td>
+                <td>370.63</td>
+              </tr>
+              <tr>
+                <th scope="row">10 月</th>
+                <td>2,843</td>
+                <td>124</td>
+                <td>4.36％</td>
+                <td>36,585</td>
+                <td>295.04</td>
+              </tr>
+              <tr>
+                <th scope="row">11 月</th>
+                <td>3,417</td>
+                <td>138</td>
+                <td>4.04％</td>
+                <td>41,396</td>
+                <td>299.97</td>
+              </tr>
+            </tbody>
+            <tbody>
+              <tr>
+                <th class="source" rowspan="3" scope="rowgroup">自然流量（organic）</th>
+                <th scope="row">9 月</th>
+                <td>2,315</td>
+                <td>123</td>
+                <td>5.31％</td>
+                <td>77,377</td>
+                <td>629.08</td>
+              </tr>
+              <tr>
+                <th scope="row">10 月</th>
+                <td>2,699</td>
+                <td>164</td>
+                <td>6.08％</td>
+                <td>64,554</td>
+                <td>393.62</td>
+              </tr>
+              <tr>
+                <th scope="row">11 月</th>
+                <td>2,639</td>
+                <td>160</td>
+                <td>6.06％</td>
+                <td>54,330</td>
+                <td>339.56</td>
+              </tr>
+            </tbody>
+            <tbody>
+              <tr>
+                <th class="source" rowspan="3" scope="rowgroup">Apple Search Ads</th>
+                <th scope="row">9 月</th>
+                <td>905</td>
+                <td>90</td>
+                <td>9.94％</td>
+                <td>48,791</td>
+                <td>542.12</td>
+              </tr>
+              <tr>
+                <th scope="row">10 月</th>
+                <td>1,432</td>
+                <td>164</td>
+                <td>11.45％</td>
+                <td>79,028</td>
+                <td>481.88</td>
+              </tr>
+              <tr>
+                <th scope="row">11 月</th>
+                <td>1,243</td>
+                <td>151</td>
+                <td>12.15％</td>
+                <td>73,642</td>
+                <td>487.70</td>
+              </tr>
+            </tbody>
+            <tbody>
+              <tr>
+                <th class="source" rowspan="3" scope="rowgroup">未知來源（Unknown）</th>
+                <th scope="row">9 月</th>
+                <td>973</td>
+                <td>75</td>
+                <td>7.71％</td>
+                <td>74,062</td>
+                <td>987.49</td>
+              </tr>
+              <tr>
+                <th scope="row">10 月</th>
+                <td>508</td>
+                <td>26</td>
+                <td>5.12％</td>
+                <td>17,204</td>
+                <td>661.69</td>
+              </tr>
+              <tr>
+                <th scope="row">11 月</th>
+                <td>895</td>
+                <td>32</td>
+                <td>3.58％</td>
+                <td>17,455</td>
+                <td>545.47</td>
+              </tr>
+            </tbody>
+            <tbody>
+              <tr>
+                <th class="source" rowspan="3" scope="rowgroup">TikTok</th>
+                <th scope="row">9 月</th>
+                <td>590</td>
+                <td>21</td>
+                <td>3.56％</td>
+                <td>3,936</td>
+                <td>187.43</td>
+              </tr>
+              <tr>
+                <th scope="row">10 月</th>
+                <td>753</td>
+                <td>22</td>
+                <td>2.92％</td>
+                <td>1,929</td>
+                <td>87.68</td>
+              </tr>
+              <tr>
+                <th scope="row">11 月</th>
+                <td>973</td>
+                <td>41</td>
+                <td>4.21％</td>
+                <td>4,300</td>
+                <td>104.88</td>
+              </tr>
+            </tbody>
+            <tbody>
+              <tr>
+                <th class="source" rowspan="3" scope="rowgroup">AppLovin</th>
+                <th scope="row">9 月</th>
+                <td>0</td>
+                <td>0</td>
+                <td>—</td>
+                <td>0</td>
+                <td>—</td>
+              </tr>
+              <tr>
+                <th scope="row">10 月</th>
+                <td>566</td>
+                <td>8</td>
+                <td>1.41％</td>
+                <td>4,836</td>
+                <td>604.50</td>
+              </tr>
+              <tr>
+                <th scope="row">11 月</th>
+                <td>791</td>
+                <td>4</td>
+                <td>0.51％</td>
+                <td>120</td>
+                <td>30.00</td>
+              </tr>
+            </tbody>
+            <tbody>
+              <tr>
+                <th class="source" rowspan="3" scope="rowgroup">其他來源合計</th>
+                <th scope="row">9 月</th>
+                <td>195</td>
+                <td>6</td>
+                <td>3.08％</td>
+                <td>3,939</td>
+                <td>656.50</td>
+              </tr>
+              <tr>
+                <th scope="row">10 月</th>
+                <td>275</td>
+                <td>6</td>
+                <td>2.18％</td>
+                <td>210</td>
+                <td>35.00</td>
+              </tr>
+              <tr>
+                <th scope="row">11 月</th>
+                <td>153</td>
+                <td>13</td>
+                <td>8.50％</td>
+                <td>3,654</td>
+                <td>281.08</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+    </section>
+    <footer>資料來源：<code>panther-246101.Custom_Panther</code></footer>
+  </main>
+
+</body>
+
+</html>
